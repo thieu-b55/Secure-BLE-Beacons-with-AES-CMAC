@@ -10,4 +10,14 @@ Version 1.0 · 28 November 2026
 All code, configuration files and text in this manual were written by Claude, the AI
 assistant made by Anthropic.
 
+
+#!!!! IMPORTANT !!!!
+#Create a new project in PlatformIO and select the following board:
+#board = esp32-s3-devkitc-1
+
+#Then, overwrite the .ini file with the one provided in the platformio.ini files file do not use the version found in the manual.
+
+#!!!!
+
+Programs an manuals
 see pdf files
