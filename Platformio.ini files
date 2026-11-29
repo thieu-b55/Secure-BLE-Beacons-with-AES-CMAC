@@ -1,0 +1,52 @@
+2. ESP32-C3 beacon
+2.1 platformio.ini
+[env:esp32-c3-supermini]
+platform = espressif32
+board = esp32-c3-devkitm-1
+framework = arduino
+monitor_speed = 115200
+build_flags =
+    -DARDUINO_USB_MODE=1
+    -DARDUINO_USB_CDC_ON_BOOT=1
+lib_deps =
+    h2zero/NimBLE-Arduino@^2.1.0
+Uitleg
+    • platform = espressif32: de standaard PlatformIO-ondersteuning voor ESP32-chips.
+    • board = esp32-c3-devkitm-1: de Super Mini heeft geen eigen board-definitie in PlatformIO. Dit generieke ESP32-C3-board werkt ervoor.
+    • framework = arduino: het Arduino-framework. Hierin zitten ook Preferences (NVS-opslag) en mbedtls (AES), dus daarvoor is geen extra bibliotheek nodig.
+    • build_flags: zet de ingebouwde USB van de C3 aan als seriële poort, zodat uploaden en de seriële monitor over de USB-C-poort werken.
+    • lib_deps: NimBLE-Arduino versie 2.1 of nieuwer (de code gebruikt de 2.x-API).
+
+
+
+3. nRF52840 beacon (Tenstar)
+3.1 platformio.ini
+[env:tenstar]
+platform = nordicnrf52
+board = nicenano
+framework = arduino
+monitor_speed = 115200
+Uitleg
+    • platform = nordicnrf52: PlatformIO-ondersteuning voor Nordic nRF52-chips, inclusief de Adafruit nRF52-core met Bluefruit.
+    • board = nicenano: het Tenstar-bordje is een kloon van het nice!nano-formaat met de Adafruit-bootloader. Daarom werkt deze definitie. Heeft jouw bordje een andere bootloader of pinout, probeer dan board = adafruit_feather_nrf52840.
+    • framework = arduino: de Adafruit nRF52 Arduino-core. De bibliotheken bluefruit.h en InternalFileSystem.h zitten daar al in, dus er is geen lib_deps nodig.
+    • De SoftDevice (S140, de Bluetooth-stack van Nordic) zit in de bootloader. Je flasht dus alleen je eigen programma.
+Start een upload niet, dubbelklik dan snel op de RESET-knop zodat de bootloader actief wordt en probeer opnieuw.
+
+
+
+4. ESP32-S3 ontvanger (N16R8)
+4.1 platformio.ini
+[env:esp32-s3-n16r8]
+platform = espressif32
+board = esp32-s3-devkitc-1-n16r8v
+framework = arduino
+monitor_speed = 115200
+lib_deps =
+    h2zero/NimBLE-Arduino@^2.1.0
+Uitleg
+    • board = esp32-s3-devkitc-1-n16r8v: de board-definitie voor een ESP32-S3 met 16 MB flash en 8 MB octal PSRAM (N16R8). Hij stelt flash- en PSRAM-modus goed in. Dat is belangrijk, want met een verkeerde PSRAM-instelling start de chip niet op.
+    • framework = arduino: bevat Preferences (NVS) en mbedtls, dus daarvoor is niets extra nodig. De ontvanger gebruikt zijn eigen AES-CMAC (net als de beacons), omdat de CMAC-functie van mbedtls niet in het Arduino-framework is meegecompileerd.
+    • lib_deps: NimBLE-Arduino 2.1 of nieuwer, dezelfde bibliotheek als op de ESP32-C3.
+    • monitor_speed = 115200: moet gelijk zijn aan Serial.begin(115200) in het programma.
+    • Gebruik voor de seriële monitor de UART-poort van het bordje. Wil je de native USB-poort gebruiken, voeg dan build_flags = -DARDUINO_USB_CDC_ON_BOOT=1 toe.
