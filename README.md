@@ -11,13 +11,15 @@ All code, configuration files and text in this manual were written by Claude, th
 assistant made by Anthropic.
 
 
-#!!!! IMPORTANT !!!!
-#Create a new project in PlatformIO and select the following board:
-#board = esp32-s3-devkitc-1
+!!!!!!!!!!!!!!!!!!!!!!!!!!!! IMPORTANT !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Create a new project in PlatformIO and select the following board:
+board = esp32-s3-devkitc-1
 
-#Then, overwrite the .ini file with the one provided in the platformio.ini files file do not use the version found in the manual.
+Then, overwrite the .ini file with the one provided in the platformio.ini files file 
 
-#!!!!
+DO NOT USE THE platformio.ini file FOUND IN THE MANUAL
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 Programs an manuals
 see pdf files
