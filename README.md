@@ -12,6 +12,7 @@ assistant made by Anthropic.
 
 
 !!!!!!!!!!!!!!!!!!!!!!!!!!!! IMPORTANT !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
 Create a new project in PlatformIO and select the following board:
 board = esp32-s3-devkitc-1
 
