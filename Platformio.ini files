@@ -1,0 +1,78 @@
+2. ESP32-C3 beacon
+2.1 platformio.ini
+[env:esp32-c3-supermini]
+platform = espressif32
+board = esp32-c3-devkitm-1
+framework = arduino
+monitor_speed = 115200
+build_flags =
+    -DARDUINO_USB_MODE=1
+    -DARDUINO_USB_CDC_ON_BOOT=1
+lib_deps =
+    h2zero/NimBLE-Arduino@^2.1.0
+Uitleg
+    • platform = espressif32: de standaard PlatformIO-ondersteuning voor ESP32-chips.
+    • board = esp32-c3-devkitm-1: de Super Mini heeft geen eigen board-definitie in PlatformIO. Dit generieke ESP32-C3-board werkt ervoor.
+    • framework = arduino: het Arduino-framework. Hierin zitten ook Preferences (NVS-opslag) en mbedtls (AES), dus daarvoor is geen extra bibliotheek nodig.
+    • build_flags: zet de ingebouwde USB van de C3 aan als seriële poort, zodat uploaden en de seriële monitor over de USB-C-poort werken.
+    • lib_deps: NimBLE-Arduino versie 2.1 of nieuwer (de code gebruikt de 2.x-API).
+
+
+
+3. nRF52840 beacon (Tenstar)
+3.1 platformio.ini
+[env:tenstar]
+platform = nordicnrf52
+board = nicenano
+framework = arduino
+monitor_speed = 115200
+Uitleg
+    • platform = nordicnrf52: PlatformIO-ondersteuning voor Nordic nRF52-chips, inclusief de Adafruit nRF52-core met Bluefruit.
+    • board = nicenano: het Tenstar-bordje is een kloon van het nice!nano-formaat met de Adafruit-bootloader. Daarom werkt deze definitie. Heeft jouw bordje een andere bootloader of pinout, probeer dan board = adafruit_feather_nrf52840.
+    • framework = arduino: de Adafruit nRF52 Arduino-core. De bibliotheken bluefruit.h en InternalFileSystem.h zitten daar al in, dus er is geen lib_deps nodig.
+    • De SoftDevice (S140, de Bluetooth-stack van Nordic) zit in de bootloader. Je flasht dus alleen je eigen programma.
+Start een upload niet, dubbelklik dan snel op de RESET-knop zodat de bootloader actief wordt en probeer opnieuw.
+
+
+
+4. ESP32-S3 ontvanger (N16R8)
+4.1 platformio.ini
+[env:esp32-s3-n16r8]
+platform = espressif32
+board = esp32-s3-devkitc-1
+framework = arduino
+monitor_speed = 115200
+lib_deps =
+    h2zero/NimBLE-Arduino@^2.1.0
+ 
+; --- Hardware: ESP32-S3 N16R8 (16 MB flash, 8 MB octal PSRAM) ---
+board_build.arduino.memory_type = qio_opi
+board_build.flash_mode = qio
+board_upload.flash_size = 16MB
+board_build.partitions = default_16MB.csv
+ 
+; --- Compiler ---
+build_unflags =
+    -std=gnu++11
+build_flags =
+    -std=gnu++17
+    -DBOARD_HAS_PSRAM
+    ; Serial port via the native USB port
+    -DARDUINO_USB_MODE=1
+    -DARDUINO_USB_CDC_ON_BOOT=1
+    ; The receiver only scans: unused NimBLE roles off (saves RAM)
+    -DCONFIG_BT_NIMBLE_ROLE_PERIPHERAL_DISABLED
+    -DCONFIG_BT_NIMBLE_ROLE_BROADCASTER_DISABLED
+
+Uitleg
+    • board = esp32-s3-devkitc-1: PlatformIO heeft geen aparte board-definitie voor de N16R8. Dit generieke S3-board werkt, en flash en PSRAM stel je daarna zelf in met de board_build-regels.
+    • board_build.arduino.memory_type = qio_opi: zet flash op QIO en PSRAM op octal (OPI). Met een verkeerde PSRAM-instelling start de chip niet op of valt hij steeds in een boot-lus.
+    • board_build.flash_mode, board_upload.flash_size en board_build.partitions: gebruiken alle 16 MB flash met de standaard 16 MB-partitietabel.
+    • -DBOARD_HAS_PSRAM: laat het framework de PSRAM initialiseren.
+    • build_unflags en -std=gnu++17: schakelen de compiler over op C++17. Dat is voor deze code geen noodzaak, maar het voorkomt problemen met nieuwere bibliotheekversies.
+    • -DARDUINO_USB_MODE=1 en -DARDUINO_USB_CDC_ON_BOOT=1: Serial loopt over de native USB-poort van het bordje (de poort die als USB-CDC verschijnt), niet over de UART-poort met de USB-seriële chip. Sluit je kabel dus aan op de native USB-poort om de seriële monitor te gebruiken. Wil je de UART-poort gebruiken, haal dan deze twee regels weg.
+    • -DCONFIG_BT_NIMBLE_ROLE_PERIPHERAL_DISABLED en -DCONFIG_BT_NIMBLE_ROLE_BROADCASTER_DISABLED: de ontvanger zendt niets uit en accepteert geen verbindingen. Door die rollen uit te zetten bespaar je geheugen.
+    • lib_deps: NimBLE-Arduino 2.1 of nieuwer, met een versiebereik zodat een grote versiesprong het project niet kan breken.
+    • Het programma gebruikt zijn eigen AES-CMAC (net als de beacons), omdat de CMAC-functie van mbedtls niet in het Arduino-framework is meegecompileerd.
+
+Tip. Blijft de seriële monitor leeg na het opstarten, wacht dan even of druk op RESET. Bij USB-CDC verbreekt de poort kort tijdens een reset.
